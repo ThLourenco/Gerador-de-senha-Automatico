@@ -2,12 +2,21 @@
 const generatePassWordButton = document.querySelector("#generate-password")
 const generatePasswordElement = document.querySelector("#generated-password")
 
-//Funçoes
+//novas funcionalidades
+const openCloseGeneratorButton = document.querySelector("#open-generate-password")
+const generatePasswordContainer = document.querySelector("#generate-options")
+const lenghtInput = document.querySelector("#lenght")
+const lettersInput = document.querySelector("#letters")
+const numbersInput = document.querySelector("#numbers")
+const symbolsInput = document.querySelector("#symbols")
+const copyPasswordButton = document.querySelector("#copy-password")
 
 //letras, numeros e simbolos
 //asci-value
 const getLetterLowerCase = () => {
     return(String.fromCharCode(Math.floor(Math.random() * 26) + 97)); //floor arrendonda o valor e * 26 (nuemro de letras do alfabeto)
+    //String.fromCharCode é uma função do JavaScript que transforma códigos numéricos (Unicode) em caracteres (letras, símbolos, etc.).
+    //Em outras palavras: você passa um número → ele retorna a letra correspondente.
 };
 
 
@@ -29,16 +38,32 @@ const generatedPassword = (getLetterLowerCase, getLetterUpperCase, getNumber, ge
     
     let password = ""
 
-    const passwordLength = 10
+    const passwordLength = +lenghtInput.value; // + converte string e m int
 
-    const generators = [
-        getLetterLowerCase,
-        getLetterUpperCase,
-        getNumber,
-        getSymbol
-    ]
+    const generators = []
 
-    for(let i=0; i< passwordLength; i = i + 4){ //numero de funçao no generator
+    if(lettersInput.checked){
+        generators.push(getLetterLowerCase, getLetterUpperCase)
+    }
+
+    
+    if(numbersInput.checked){
+        generators.push(getNumber) //push serve para adicionar (salvar) um valor dentro de um array.
+    }
+
+    
+    if(symbolsInput.checked){
+        generators.push(getSymbol)
+    }
+
+    
+   if(generators.length === 0){
+    return;
+   }
+
+   console.log(generators.length)
+
+    for(let i=0; i< passwordLength; i = i + generators.length){ //numero de funçao no generator
         generators.forEach(() => {
             const randomValue = 
             generators[Math.floor(Math.random() * generators.length)]();
@@ -59,5 +84,27 @@ generatePassWordButton.addEventListener("click", () => {
     
     generatedPassword(getLetterLowerCase, getLetterUpperCase, getNumber, getSymbol)
     
+});
 
-})
+openCloseGeneratorButton.addEventListener("click", () =>{
+    generatePasswordContainer.classList.toggle("hide") 
+
+    /* O que o toggle faz:
+    Ele alterna a classe:
+    Se já tem "hide" → ele remove
+    Se não tem "hide" → ele adiciona */
+});
+
+copyPasswordButton.addEventListener("click", (e) =>{
+    e.preventDefault()
+    const password = generatePasswordElement.querySelector("h4").innerText;
+    navigator.clipboard.writeText(password).then(() => { //clip board nome certo para copiar
+        copyPasswordButton.innerText = "senha copiada com sucesso";
+
+        setTimeout(() => {
+             copyPasswordButton.innerText = "Copiar";
+
+        }, 1000);
+
+    })
+});
